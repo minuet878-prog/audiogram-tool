@@ -235,8 +235,8 @@ def test_bootstrap_is_served_locally(client):
 # Scenario V2
 def test_form_on_the_left_results_and_chart_on_the_right(client):
     html = post(client, fields("right", "ac", four(10, 10, 15, 15)))
-    left_col = html.index('<div class="col-lg-5">')
-    right_col = html.index('<div class="col-lg-7">')
+    left_col = html.index('<div class="col-lg-6">')
+    right_col = html.index('<div class="col-lg-6">', left_col + 1)
     assert left_col < html.index("<form") < right_col
     assert right_col < html.index('<section id="result-right">') < html.index("<svg")
 
@@ -381,6 +381,13 @@ def test_input_table_fits_a_phone_without_sideways_scrolling(client):
     phone = re.search(r"@media \(max-width: 575\.98px\)\s*{(.*?)}\s*}", css, re.DOTALL).group(1) + "}"
     assert css_number(phone, ".thresholds input", "width") < css_number(css, ".thresholds input", "width")
     assert re.search(r"\.thresholds th\s*{[^}]*white-space:\s*nowrap", phone)
+
+
+def test_input_table_is_bigger_on_desktop_and_fills_the_card(client):
+    css = style(client.get("/").get_data(as_text=True))
+    assert css_number(css, ".thresholds", "font-size") > 0.9  # v2: .9rem
+    assert css_number(css, ".thresholds", "width") == 100
+    assert css_number(css, ".thresholds input", "width") > 3.4  # v2: 3.4rem
 
 
 def test_invalid_field_has_no_warning_icon_covering_the_number(client):
